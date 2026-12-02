@@ -14,10 +14,10 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-const scene=new THREE.Scene();const villageGroup=new THREE.Group();villageGroup.scale.setScalar(2);scene.add(villageGroup);scene.background=new THREE.Color(0x9ac8df);scene.fog=new THREE.Fog(0x9ac8df,200,600);
-const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,640);camera.position.set(84,72,108);
+const scene=new THREE.Scene();const villageGroup=new THREE.Group();villageGroup.scale.setScalar(4);scene.add(villageGroup);scene.background=new THREE.Color(0x9ac8df);scene.fog=new THREE.Fog(0x9ac8df,400,1200);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,1280);camera.position.set(168,144,216);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.querySelector('#world').appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=7;controls.maxDistance=380;
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=7;controls.maxDistance=760;
 scene.add(new THREE.HemisphereLight(0xe7f5ff,0x52613a,2));const sun=new THREE.DirectionalLight(0xfff0d1,2.4);sun.position.set(-15,25,12);sun.castShadow=true;scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.92});const grass=mat(0x6e9b50),road=mat(0xb9a17b),wall=mat(0xe7d4ad),roof=mat(0x914c35),wood=mat(0x805638),water=mat(0x398ca7),leaf=mat(0x397a3d);
 function block(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;villageGroup.add(o);return o}
@@ -83,7 +83,7 @@ function person(data,i){
  // subtle clothing detail: collar and buttons
  ellipsoid(g,mat(0xe8dfc9),0,1.72,.222,.09,.055,.025);
  for(let n=0;n<3;n++)ellipsoid(g,mat(0xe9dfc8),.015,1.55-n*.11,.278,.012,.012,.009);
- g.position.set(x*2,0,z*2);g.userData={name,job,legs,arms,head,phase:i};scene.add(g);people.push(g);
+ g.position.set(x*4,0,z*4);g.userData={name,job,legs,arms,head,phase:i};scene.add(g);people.push(g);
 }
 
 residents.forEach(person);
@@ -106,7 +106,7 @@ characterFiles.forEach((url,i)=>{
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
   const targetHeight=i===3?1.5:2.4,scale=targetHeight/Math.max(size.y,.001);
   const holder=new THREE.Group();model.scale.setScalar(scale);model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);holder.add(model);
-  holder.position.set(residents[i][2]*2,0,residents[i][3]*2);holder.userData={name:residents[i][0],job:residents[i][1],phase:i,legs:[],arms:[],head:null,realModel:true};
+  holder.position.set(residents[i][2]*4,0,residents[i][3]*4);holder.userData={name:residents[i][0],job:residents[i][1],phase:i,legs:[],arms:[],head:null,realModel:true};
   scene.add(holder);scene.remove(old);people[i]=holder;
   if(gltf.animations&&gltf.animations.length){const mixer=new THREE.AnimationMixer(model);const idle=gltf.animations.find(a=>/idle/i.test(a.name))||gltf.animations[0];mixer.clipAction(idle).play();characterMixers.push(mixer)}
  },undefined,error=>console.warn('Model warga gagal dimuat:',url,error));
@@ -118,7 +118,7 @@ const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();renderer.domElement.ad
 function show(title,desc){document.querySelector('#info').innerHTML='<h3>'+title+'</h3><p>'+desc+'</p><p>Warga Desa • Aktivitas harian</p><div class="actions"><button id="back">Kembali</button></div>';document.querySelector('#back').onclick=welcome}
 function welcome(){document.querySelector('#info').innerHTML='<h3>Selamat datang di Desaku</h3><p>Jelajahi kampung dan ketuk warga untuk melihat profil.</p><div class="actions"><button id="studio">🎬 Studio AI</button><button id="close">Tutup</button></div>';wire()}
 function wire(){document.querySelector('#studio').onclick=()=>{document.querySelector('#info').innerHTML='<h3>🎬 Studio AI</h3><p>Studio awal: tulis ide cerita untuk menyusun rancangan film. Generator AI dan render video akan diintegrasikan pada tahap berikutnya.</p><textarea id="idea" placeholder="Contoh: Petualangan anak-anak di kampung..." style="width:100%;height:75px;border-radius:9px;padding:8px"></textarea><div class="actions"><button id="make">Buat rancangan</button><button id="back">Kembali</button></div><div id="draft"></div>';document.querySelector('#back').onclick=welcome;document.querySelector('#make').onclick=()=>{let v=document.querySelector('#idea').value.trim();document.querySelector('#draft').textContent=v?'Konsep: '+v+'. Lokasi: kampung, sawah, balai desa. Tahap berikutnya: tentukan pemeran dan adegan.':'Isi ide cerita terlebih dahulu.'}};document.querySelector('#close').onclick=()=>document.querySelector('#info').style.display='none'}
-wire();document.querySelector('#home').onclick=()=>{camera.position.set(56,50,72);controls.target.set(0,0,0);document.querySelector('#info').style.display='block';welcome()};let dark=false;document.querySelector('#night').onclick=()=>{dark=!dark;scene.background.set(dark?0x101d32:0x9ac8df);scene.fog.color.set(dark?0x101d32:0x9ac8df);sun.intensity=dark?.35:2.4;document.querySelector('#night').textContent=dark?'☀️ Siang':'🌙 Malam'};document.querySelector('#people').onclick=()=>show('Penduduk Desa',residents.map(x=>x[0]+' — '+x[1]).join(' • '));
+wire();document.querySelector('#home').onclick=()=>{camera.position.set(112,100,144);controls.target.set(0,0,0);document.querySelector('#info').style.display='block';welcome()};let dark=false;document.querySelector('#night').onclick=()=>{dark=!dark;scene.background.set(dark?0x101d32:0x9ac8df);scene.fog.color.set(dark?0x101d32:0x9ac8df);sun.intensity=dark?.35:2.4;document.querySelector('#night').textContent=dark?'☀️ Siang':'🌙 Malam'};document.querySelector('#people').onclick=()=>show('Penduduk Desa',residents.map(x=>x[0]+' — '+x[1]).join(' • '));
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=clock.getDelta(),t=clock.elapsedTime;people.forEach(p=>{if(!p.userData.realModel){p.position.x+=Math.sin(t*.45+p.userData.phase)*.0015;p.userData.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*1.7+p.userData.phase+i)*.025);p.userData.arms.forEach((a,i)=>a.rotation.x=Math.sin(t*1.7+p.userData.phase+i+1)*.035);if(p.userData.head)p.userData.head.rotation.y=Math.sin(t*.35+p.userData.phase)*.025}else{p.rotation.y=Math.sin(t*.3+p.userData.phase)*.035}});characterMixers.forEach(m=>m.update(dt));controls.update();renderer.render(scene,camera)}animate();
 </script></body></html>

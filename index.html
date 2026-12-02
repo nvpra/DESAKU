@@ -110,7 +110,7 @@ characterFiles.forEach((url,i)=>{
   // Ini mencegah titik asal GLB atau pose awal animasi membuat warga melayang.
   holder.userData.walking=true;
   model.updateMatrixWorld(true);const footBounds=new THREE.Box3().setFromObject(model);model.position.y-=footBounds.min.y;model.updateMatrixWorld(true);
-  const homeX=residents[i][2]*4,homeZ=residents[i][3]*4;const horizontal=Math.abs(homeZ)<=Math.abs(homeX);const lane=horizontal?Math.sign(homeZ||1)*8:Math.sign(homeX||1)*8;holder.position.set(horizontal?homeX:lane,0,horizontal?lane:homeZ);holder.userData={name:residents[i][0],job:residents[i][1],phase:i,homeX,homeZ,roadAxis:horizontal?'x':'z',roadLane:lane,legs:[],arms:[],head:null,realModel:true,walking:true};
+  const homeX=residents[i][2]*4,homeZ=residents[i][3]*4;const horizontal=Math.abs(homeZ)<=Math.abs(homeX);const lane=0;holder.position.set(horizontal?homeX:lane,0,horizontal?lane:homeZ);holder.userData={name:residents[i][0],job:residents[i][1],phase:i,homeX,homeZ,roadAxis:horizontal?'x':'z',roadLane:lane,legs:[],arms:[],head:null,realModel:true,walking:true};
   scene.add(holder);scene.remove(old);people[i]=holder;
   // Model GLB hanya berisi rig. Ambil klip WALK terpisah dan terapkan ke skeleton karakter.
   const female=i===1||i===3||i===5;const walkUrl=female?'https://models.codelove.in/animations/f_walk_neutral_01.glb':'https://models.codelove.in/animations/m_walk_neutral_01.glb';

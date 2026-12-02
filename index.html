@@ -8,7 +8,7 @@
 </style>
 </head>
 <body><div id="world"></div>
-<header><div class="brand"><b>🌾 DESAKU 3D</b><small>Dunia kampung yang hidup</small></div><div class="toolbar"><button id="home">⌂ Awal</button><button id="night">🌙 Malam</button><button id="people">👥 Warga</button></div></header>
+<header><div class="brand"><b>🌾 DESAKU 3D</b><small>Dunia kampung yang hidup</small></div><div class="toolbar"><button id="home">⌂ Awal</button><button id="night">🌙 Malam</button><button id="people">👥 Warga</button><button id="map">🗺️ Peta</button></div></header>
 <section class="panel" id="info"><h3>Selamat datang di Desaku</h3><p>Jelajahi kampung, pilih warga, dan lihat lingkungan desa.</p><p>Geser layar untuk memutar kamera. Cubit untuk memperbesar.</p><div class="actions"><button id="studio">🎬 Studio AI</button><button id="close">Tutup</button></div></section>
 <div class="hint">Geser untuk melihat • Ketuk warga untuk detail</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -19,17 +19,30 @@ const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,1280);came
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.querySelector('#world').appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=7;controls.maxDistance=760;
 scene.add(new THREE.HemisphereLight(0xe7f5ff,0x52613a,2));const sun=new THREE.DirectionalLight(0xfff0d1,2.4);sun.position.set(-15,25,12);sun.castShadow=true;scene.add(sun);
-const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.92});const grass=mat(0x6e9b50),road=mat(0xb9a17b),wall=mat(0xe7d4ad),roof=mat(0x914c35),wood=mat(0x805638),water=mat(0x398ca7),leaf=mat(0x397a3d);
+const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.92});
+const mapZones=[],mapOverlay=new THREE.Group();villageGroup.add(mapOverlay);let mapVisible=false;
+const zoneColors={jalan:0xffd166,bangunan:0xff6b6b,sawah:0x8bd450,sungai:0x4db6e5,jembatan:0xb58b62,pohon:0x35c76f};
+function registerZone(type,x,z,w,d,label){
+ const zone={type,x,z,w,d,label};mapZones.push(zone);
+ const overlay=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({color:zoneColors[type]||0xffffff,transparent:true,opacity:.48,depthWrite:false,side:THREE.DoubleSide}));
+ overlay.rotation.x=-Math.PI/2;overlay.position.set(x,.24,z);overlay.visible=false;mapOverlay.add(overlay);return zone;
+}
+function detectArea(x,z){
+ for(const type of ['bangunan','sungai','jembatan','jalan','sawah','pohon']){
+  for(let i=mapZones.length-1;i>=0;i--){const q=mapZones[i];if(q.type===type&&Math.abs(x-q.x)<=q.w/2&&Math.abs(z-q.z)<=q.d/2)return {type,label:q.label};}
+ }
+ return {type:'tanah',label:'Area tanah/lapangan'};
+}const grass=mat(0x6e9b50),road=mat(0xb9a17b),wall=mat(0xe7d4ad),roof=mat(0x914c35),wood=mat(0x805638),water=mat(0x398ca7),leaf=mat(0x397a3d);
 function block(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;villageGroup.add(o);return o}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(300,300),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;villageGroup.add(ground);
-block(290,.16,10,0,.05,0,road);block(10,.14,290,0,.06,0,road);
-block(290,.2,16,-70,-.02,-48,water);
-for(let i=0;i<18;i++){block(1.8,.26,18,-70+i*1.8,.16,-48,wood)}
-function house(x,z,name,color=0x914c35){block(7.5,4.65,6,x,2.325,z,wall);const r=new THREE.Mesh(new THREE.ConeGeometry(5.7,3.3,4),mat(color));r.position.set(x,6.15,z);r.rotation.y=Math.PI/4;r.castShadow=true;villageGroup.add(r);block(1.5,3,.2,x,1.5,z+3.12,wood);block(1.5,1.5,.16,x-1.95,3,z+3.18,mat(0x9ccbd2));return {name,x,z}}
+block(290,.16,10,0,.05,0,road);block(10,.14,290,0,.06,0,road);registerZone('jalan',0,0,290,10,'Jalan utama mendatar');registerZone('jalan',0,0,10,290,'Jalan utama tegak');
+block(290,.2,16,-70,-.02,-48,water);registerZone('sungai',-70,-48,290,16,'Sungai desa');
+for(let i=0;i<18;i++){block(1.8,.26,18,-70+i*1.8,.16,-48,wood)}registerZone('jembatan',-70,-48,32,18,'Jembatan kayu');
+function house(x,z,name,color=0x914c35){registerZone('bangunan',x,z,10,9,name);block(7.5,4.65,6,x,2.325,z,wall);const r=new THREE.Mesh(new THREE.ConeGeometry(5.7,3.3,4),mat(color));r.position.set(x,6.15,z);r.rotation.y=Math.PI/4;r.castShadow=true;villageGroup.add(r);block(1.5,3,.2,x,1.5,z+3.12,wood);block(1.5,1.5,.16,x-1.95,3,z+3.18,mat(0x9ccbd2));return {name,x,z}}
 const places=[house(-10,-8,'Rumah Pak RT'),house(10,-8,'Rumah warga',0x7c4932),house(-10,9,'Warung',0x3e6b49),house(10,9,'Balai Desa',0x9b5737),house(19,-1,'Sekolah',0x4e718b)];
 // rice plots
-for(let x=-110;x<=110;x+=10){for(let z=-105;z<=105;z+=10){if(Math.abs(x)<8||Math.abs(z)<5|| (x<-18&&z<-12))continue;block(5,.08,5,x,.08,z,mat(0x82a94f));for(let j=0;j<6;j++)block(.07,.45,.07,x-2+j*.75,.28,z,mat(0x47763d));}}
-function tree(x,z){const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,1.8,7),wood);t.position.set(x,.9,z);villageGroup.add(t);const c=new THREE.Mesh(new THREE.SphereGeometry(1.25,8,7),leaf);c.position.set(x,2.35,z);c.castShadow=true;villageGroup.add(c)}
+for(let x=-110;x<=110;x+=10){for(let z=-105;z<=105;z+=10){if(Math.abs(x)<8||Math.abs(z)<5|| (x<-18&&z<-12))continue;block(5,.08,5,x,.08,z,mat(0x82a94f));registerZone('sawah',x,z,5,5,'Petak sawah');for(let j=0;j<6;j++)block(.07,.45,.07,x-2+j*.75,.28,z,mat(0x47763d));}}
+function tree(x,z){registerZone('pohon',x,z,3,3,'Area pohon');const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,1.8,7),wood);t.position.set(x,.9,z);villageGroup.add(t);const c=new THREE.Mesh(new THREE.SphereGeometry(1.25,8,7),leaf);c.position.set(x,2.35,z);c.castShadow=true;villageGroup.add(c)}
 for(let i=0;i<200;i++){let x=(Math.random()-.5)*205,z=(Math.random()-.5)*205;if(Math.abs(x)>14||Math.abs(z)>13)tree(x,z)}
 const residents=[['Pak RT','Ketua RT',-10,-2,0x345f9a],['Bu Sari','Pedagang',-6,8,0x9a4e75],['Pak Tani','Petani',-17,5,0x557d3d],['Dina','Pelajar',8,14,0xd47b38],['Budi','Pemuda',4,-5,0x397b86],['Bu Guru','Guru',18,5,0x7655a0],['Pak Kades','Kepala Desa',10,5,0x8b6335]];
 const people=[];
@@ -110,7 +123,7 @@ characterFiles.forEach((url,i)=>{
   // Ini mencegah titik asal GLB atau pose awal animasi membuat warga melayang.
   holder.userData.walking=true;
   model.updateMatrixWorld(true);const footBounds=new THREE.Box3().setFromObject(model);model.position.y-=footBounds.min.y;model.updateMatrixWorld(true);
-  const homeX=residents[i][2]*4,homeZ=residents[i][3]*4;const horizontal=Math.abs(homeZ)<=Math.abs(homeX);const lane=0;holder.position.set(horizontal?homeX:lane,0,horizontal?lane:homeZ);holder.userData={name:residents[i][0],job:residents[i][1],phase:i,homeX,homeZ,roadAxis:horizontal?'x':'z',roadLane:lane,legs:[],arms:[],head:null,realModel:true,walking:true};
+  const homeX=residents[i][2]*4,homeZ=residents[i][3]*4;const horizontal=Math.abs(homeZ)<=Math.abs(homeX);const lane=0;holder.position.set(horizontal?homeX:lane,0,horizontal?lane:homeZ);const homeArea=detectArea(homeX/4,homeZ/4);holder.userData={name:residents[i][0],job:residents[i][1],phase:i,homeX,homeZ,homeArea,roadAxis:horizontal?'x':'z',roadLane:lane,legs:[],arms:[],head:null,realModel:true,walking:false};
   scene.add(holder);scene.remove(old);people[i]=holder;
   // Model GLB hanya berisi rig. Ambil klip WALK terpisah dan terapkan ke skeleton karakter.
   const female=i===1||i===3||i===5;const walkUrl=female?'https://models.codelove.in/animations/f_walk_neutral_01.glb':'https://models.codelove.in/animations/m_walk_neutral_01.glb';
@@ -124,7 +137,7 @@ const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();renderer.domElement.ad
 function show(title,desc){document.querySelector('#info').innerHTML='<h3>'+title+'</h3><p>'+desc+'</p><p>Warga Desa • Aktivitas harian</p><div class="actions"><button id="back">Kembali</button></div>';document.querySelector('#back').onclick=welcome}
 function welcome(){document.querySelector('#info').innerHTML='<h3>Selamat datang di Desaku</h3><p>Jelajahi kampung dan ketuk warga untuk melihat profil.</p><div class="actions"><button id="studio">🎬 Studio AI</button><button id="close">Tutup</button></div>';wire()}
 function wire(){document.querySelector('#studio').onclick=()=>{document.querySelector('#info').innerHTML='<h3>🎬 Studio AI</h3><p>Studio awal: tulis ide cerita untuk menyusun rancangan film. Generator AI dan render video akan diintegrasikan pada tahap berikutnya.</p><textarea id="idea" placeholder="Contoh: Petualangan anak-anak di kampung..." style="width:100%;height:75px;border-radius:9px;padding:8px"></textarea><div class="actions"><button id="make">Buat rancangan</button><button id="back">Kembali</button></div><div id="draft"></div>';document.querySelector('#back').onclick=welcome;document.querySelector('#make').onclick=()=>{let v=document.querySelector('#idea').value.trim();document.querySelector('#draft').textContent=v?'Konsep: '+v+'. Lokasi: kampung, sawah, balai desa. Tahap berikutnya: tentukan pemeran dan adegan.':'Isi ide cerita terlebih dahulu.'}};document.querySelector('#close').onclick=()=>document.querySelector('#info').style.display='none'}
-wire();document.querySelector('#home').onclick=()=>{camera.position.set(112,100,144);controls.target.set(0,0,0);document.querySelector('#info').style.display='block';welcome()};let dark=false;document.querySelector('#night').onclick=()=>{dark=!dark;scene.background.set(dark?0x101d32:0x9ac8df);scene.fog.color.set(dark?0x101d32:0x9ac8df);sun.intensity=dark?.35:2.4;document.querySelector('#night').textContent=dark?'☀️ Siang':'🌙 Malam'};document.querySelector('#people').onclick=()=>show('Penduduk Desa',residents.map(x=>x[0]+' — '+x[1]).join(' • '));
+wire();document.querySelector('#map').onclick=()=>{mapVisible=!mapVisible;mapOverlay.children.forEach(o=>o.visible=mapVisible);document.querySelector('#map').textContent=mapVisible?'🗺️ Tutup Peta':'🗺️ Peta';show('Deteksi Area Desa',mapVisible?`Terdeteksi ${mapZones.length} area: jalan, bangunan, sawah, sungai, jembatan, dan pepohonan. Warna: kuning=j alan, merah=bangunan, hijau=sawah/pohon, biru=sungai, cokelat=jembatan. Warga sementara dihentikan agar tidak berjalan ngawur sampai jalur navigasi dibangun.`:'Peta area disembunyikan.');};document.querySelector('#home').onclick=()=>{camera.position.set(112,100,144);controls.target.set(0,0,0);document.querySelector('#info').style.display='block';welcome()};let dark=false;document.querySelector('#night').onclick=()=>{dark=!dark;scene.background.set(dark?0x101d32:0x9ac8df);scene.fog.color.set(dark?0x101d32:0x9ac8df);sun.intensity=dark?.35:2.4;document.querySelector('#night').textContent=dark?'☀️ Siang':'🌙 Malam'};document.querySelector('#people').onclick=()=>show('Penduduk Desa',residents.map(x=>x[0]+' — '+x[1]).join(' • '));
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=clock.getDelta(),t=clock.elapsedTime;people.forEach(p=>{if(!p.userData.realModel){p.position.x+=Math.sin(t*.45+p.userData.phase)*.0015;p.userData.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*1.7+p.userData.phase+i)*.025);p.userData.arms.forEach((a,i)=>a.rotation.x=Math.sin(t*1.7+p.userData.phase+i+1)*.035);if(p.userData.head)p.userData.head.rotation.y=Math.sin(t*.35+p.userData.phase)*.025}else if(p.userData.walking){const phase=t*.16+p.userData.phase*.9,step=Math.cos(phase)*14,direction=-Math.sin(phase);if(p.userData.roadAxis==='x'){p.position.x=p.userData.homeX+step;p.position.z=p.userData.roadLane;p.rotation.y=direction>=0?Math.PI/2:-Math.PI/2;}else{p.position.x=p.userData.roadLane;p.position.z=p.userData.homeZ+step;p.rotation.y=direction>=0?0:Math.PI;}p.position.y=0;}else{p.rotation.y=Math.sin(t*.3+p.userData.phase)*.035}});characterMixers.forEach(m=>m.update(dt));controls.update();renderer.render(scene,camera)}animate();
 </script></body></html>

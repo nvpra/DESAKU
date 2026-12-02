@@ -14,23 +14,23 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ac8df);scene.fog=new THREE.Fog(0x9ac8df,75,210);
-const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,200);camera.position.set(30,26,38);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ac8df);scene.fog=new THREE.Fog(0x9ac8df,100,300);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,320);camera.position.set(42,36,54);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.querySelector('#world').appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=7;controls.maxDistance=120;
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=7;controls.maxDistance=190;
 scene.add(new THREE.HemisphereLight(0xe7f5ff,0x52613a,2));const sun=new THREE.DirectionalLight(0xfff0d1,2.4);sun.position.set(-15,25,12);sun.castShadow=true;scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.92});const grass=mat(0x6e9b50),road=mat(0xb9a17b),wall=mat(0xe7d4ad),roof=mat(0x914c35),wood=mat(0x805638),water=mat(0x398ca7),leaf=mat(0x397a3d);
 function block(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-block(210,.12,7,0,.05,0,road);block(7,.1,210,0,.06,0,road);
-block(210,.2,11,-52,-.02,-36,water);block(210,.22,11,-52,-.02,-36,water);
-for(let i=0;i<14;i++){block(1.6,.22,13,-52+i*1.6,.16,-36,wood)}
-function house(x,z,name,color=0x914c35){block(5,3.1,4,x,1.55,z,wall);const r=new THREE.Mesh(new THREE.ConeGeometry(3.8,2.2,4),mat(color));r.position.set(x,4.1,z);r.rotation.y=Math.PI/4;r.castShadow=true;scene.add(r);block(1.1,2,.15,x,1,z+2.08,wood);block(1.1,1,.12,x-1.3,2,z+2.12,mat(0x9ccbd2));return {name,x,z}}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(300,300),grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+block(290,.16,10,0,.05,0,road);block(10,.14,290,0,.06,0,road);
+block(290,.2,16,-70,-.02,-48,water);
+for(let i=0;i<18;i++){block(1.8,.26,18,-70+i*1.8,.16,-48,wood)}
+function house(x,z,name,color=0x914c35){block(7.5,4.65,6,x,2.325,z,wall);const r=new THREE.Mesh(new THREE.ConeGeometry(5.7,3.3,4),mat(color));r.position.set(x,6.15,z);r.rotation.y=Math.PI/4;r.castShadow=true;scene.add(r);block(1.5,3,.2,x,1.5,z+3.12,wood);block(1.5,1.5,.16,x-1.95,3,z+3.18,mat(0x9ccbd2));return {name,x,z}}
 const places=[house(-10,-8,'Rumah Pak RT'),house(10,-8,'Rumah warga',0x7c4932),house(-10,9,'Warung',0x3e6b49),house(10,9,'Balai Desa',0x9b5737),house(19,-1,'Sekolah',0x4e718b)];
 // rice plots
-for(let x=-80;x<=80;x+=8){for(let z=-76;z<=76;z+=8){if(Math.abs(x)<8||Math.abs(z)<5|| (x<-18&&z<-12))continue;block(5,.08,5,x,.08,z,mat(0x82a94f));for(let j=0;j<6;j++)block(.07,.45,.07,x-2+j*.75,.28,z,mat(0x47763d));}}
+for(let x=-110;x<=110;x+=10){for(let z=-105;z<=105;z+=10){if(Math.abs(x)<8||Math.abs(z)<5|| (x<-18&&z<-12))continue;block(5,.08,5,x,.08,z,mat(0x82a94f));for(let j=0;j<6;j++)block(.07,.45,.07,x-2+j*.75,.28,z,mat(0x47763d));}}
 function tree(x,z){const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,1.8,7),wood);t.position.set(x,.9,z);scene.add(t);const c=new THREE.Mesh(new THREE.SphereGeometry(1.25,8,7),leaf);c.position.set(x,2.35,z);c.castShadow=true;scene.add(c)}
-for(let i=0;i<140;i++){let x=(Math.random()-.5)*145,z=(Math.random()-.5)*145;if(Math.abs(x)>14||Math.abs(z)>13)tree(x,z)}
+for(let i=0;i<200;i++){let x=(Math.random()-.5)*205,z=(Math.random()-.5)*205;if(Math.abs(x)>14||Math.abs(z)>13)tree(x,z)}
 const residents=[['Pak RT','Ketua RT',-10,-2,0x345f9a],['Bu Sari','Pedagang',-6,8,0x9a4e75],['Pak Tani','Petani',-17,5,0x557d3d],['Dina','Pelajar',8,14,0xd47b38],['Budi','Pemuda',4,-5,0x397b86],['Bu Guru','Guru',18,5,0x7655a0],['Pak Kades','Kepala Desa',10,5,0x8b6335]];
 const people=[];
 const skinMat=mat(0xb97956),darkHair=mat(0x211a16),eyeMat=mat(0x17130f),whiteMat=mat(0xf4eee2),shoeMat=mat(0x302b27);
@@ -118,7 +118,7 @@ const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();renderer.domElement.ad
 function show(title,desc){document.querySelector('#info').innerHTML='<h3>'+title+'</h3><p>'+desc+'</p><p>Warga Desa • Aktivitas harian</p><div class="actions"><button id="back">Kembali</button></div>';document.querySelector('#back').onclick=welcome}
 function welcome(){document.querySelector('#info').innerHTML='<h3>Selamat datang di Desaku</h3><p>Jelajahi kampung dan ketuk warga untuk melihat profil.</p><div class="actions"><button id="studio">🎬 Studio AI</button><button id="close">Tutup</button></div>';wire()}
 function wire(){document.querySelector('#studio').onclick=()=>{document.querySelector('#info').innerHTML='<h3>🎬 Studio AI</h3><p>Studio awal: tulis ide cerita untuk menyusun rancangan film. Generator AI dan render video akan diintegrasikan pada tahap berikutnya.</p><textarea id="idea" placeholder="Contoh: Petualangan anak-anak di kampung..." style="width:100%;height:75px;border-radius:9px;padding:8px"></textarea><div class="actions"><button id="make">Buat rancangan</button><button id="back">Kembali</button></div><div id="draft"></div>';document.querySelector('#back').onclick=welcome;document.querySelector('#make').onclick=()=>{let v=document.querySelector('#idea').value.trim();document.querySelector('#draft').textContent=v?'Konsep: '+v+'. Lokasi: kampung, sawah, balai desa. Tahap berikutnya: tentukan pemeran dan adegan.':'Isi ide cerita terlebih dahulu.'}};document.querySelector('#close').onclick=()=>document.querySelector('#info').style.display='none'}
-wire();document.querySelector('#home').onclick=()=>{camera.position.set(19,17,24);controls.target.set(0,0,0);document.querySelector('#info').style.display='block';welcome()};let dark=false;document.querySelector('#night').onclick=()=>{dark=!dark;scene.background.set(dark?0x101d32:0x9ac8df);scene.fog.color.set(dark?0x101d32:0x9ac8df);sun.intensity=dark?.35:2.4;document.querySelector('#night').textContent=dark?'☀️ Siang':'🌙 Malam'};document.querySelector('#people').onclick=()=>show('Penduduk Desa',residents.map(x=>x[0]+' — '+x[1]).join(' • '));
+wire();document.querySelector('#home').onclick=()=>{camera.position.set(28,25,36);controls.target.set(0,0,0);document.querySelector('#info').style.display='block';welcome()};let dark=false;document.querySelector('#night').onclick=()=>{dark=!dark;scene.background.set(dark?0x101d32:0x9ac8df);scene.fog.color.set(dark?0x101d32:0x9ac8df);sun.intensity=dark?.35:2.4;document.querySelector('#night').textContent=dark?'☀️ Siang':'🌙 Malam'};document.querySelector('#people').onclick=()=>show('Penduduk Desa',residents.map(x=>x[0]+' — '+x[1]).join(' • '));
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=clock.getDelta(),t=clock.elapsedTime;people.forEach(p=>{if(!p.userData.realModel){p.position.x+=Math.sin(t*.45+p.userData.phase)*.0015;p.userData.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*1.7+p.userData.phase+i)*.025);p.userData.arms.forEach((a,i)=>a.rotation.x=Math.sin(t*1.7+p.userData.phase+i+1)*.035);if(p.userData.head)p.userData.head.rotation.y=Math.sin(t*.35+p.userData.phase)*.025}else{p.rotation.y=Math.sin(t*.3+p.userData.phase)*.035}});characterMixers.forEach(m=>m.update(dt));controls.update();renderer.render(scene,camera)}animate();
 </script></body></html>

@@ -104,7 +104,7 @@ characterFiles.forEach((url,i)=>{
   const old=people[i];if(!old)return;
   const model=gltf.scene;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-  const targetHeight=i===3?1.5:2.4,scale=targetHeight/Math.max(size.y,.001);
+  const targetHeight=i===3?1.5:2.3,scale=targetHeight/Math.max(size.y,.001);
   const holder=new THREE.Group();model.scale.setScalar(scale);model.position.set(-center.x*scale,0,-center.z*scale);holder.add(model);
   // Aktifkan animasi idle terlebih dahulu, lalu hitung ulang batas kaki model.
   // Ini mencegah titik asal GLB atau pose awal animasi membuat warga melayang.

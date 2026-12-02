@@ -104,7 +104,7 @@ characterFiles.forEach((url,i)=>{
   const old=people[i];if(!old)return;
   const model=gltf.scene;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-  const targetHeight=i===3?1.42:1.76,scale=targetHeight/Math.max(size.y,.001);
+  const targetHeight=i===3?1.18:1.45,scale=targetHeight/Math.max(size.y,.001);
   const holder=new THREE.Group();model.scale.setScalar(scale);model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);holder.add(model);
   holder.position.set(residents[i][2],0,residents[i][3]);holder.userData={name:residents[i][0],job:residents[i][1],phase:i,legs:[],arms:[],head:null,realModel:true};
   scene.add(holder);scene.remove(old);people[i]=holder;

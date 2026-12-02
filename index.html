@@ -33,7 +33,58 @@ function tree(x,z){const t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,1.8
 for(let i=0;i<45;i++){let x=(Math.random()-.5)*65,z=(Math.random()-.5)*65;if(Math.abs(x)>14||Math.abs(z)>13)tree(x,z)}
 const residents=[['Pak RT','Ketua RT',-10,-2,0x345f9a],['Bu Sari','Pedagang',-6,8,0x9a4e75],['Pak Tani','Petani',-17,5,0x557d3d],['Dina','Pelajar',8,14,0xd47b38],['Budi','Pemuda',4,-5,0x397b86],['Bu Guru','Guru',18,5,0x7655a0],['Pak Kades','Kepala Desa',10,5,0x8b6335]];
 const people=[];
-function person(data,i){const [name,job,x,z,color]=data;const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(.32,.42,1.1,8),mat(color));body.position.y=1.05;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,12,10),mat(0xc98e68));head.position.y=1.83;g.add(head);const legs=[];for(let s of [-1,1]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.12,.13,.75,7),mat(0x343b3a));l.position.set(s*.16,.38,0);g.add(l);legs.push(l)}g.position.set(x,0,z);g.userData={name,job,legs,phase:i};scene.add(g);people.push(g)}
+const skinMat=mat(0xb97956),darkHair=mat(0x211a16),eyeMat=mat(0x17130f),whiteMat=mat(0xf4eee2),shoeMat=mat(0x302b27);
+function ellipsoid(parent,m,x,y,z,sx,sy,sz){const o=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
+function limb(parent,m,ax,ay,az,bx,by,bz,r1,r2){const a=new THREE.Vector3(ax,ay,az),b=new THREE.Vector3(bx,by,bz),d=b.clone().sub(a);const o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),10),m);o.position.copy(a.add(b).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());o.castShadow=true;parent.add(o);return o}
+function person(data,i){
+ const [name,job,x,z,color]=data,g=new THREE.Group(),shirt=mat(color),pants=mat(i%2?0x343a40:0x4a4038),skin=mat(i%3===0?0x9b6248:0xb97956);
+ // Feet, legs and pelvis: human proportions, separate articulated parts
+ ellipsoid(g,pants,0,.91,0,.32,.25,.2);
+ const legs=[];
+ for(const s of [-1,1]){
+  const hip=new THREE.Group();hip.position.set(s*.17,.83,0);g.add(hip);
+  limb(hip,pants,0,0,0,0,-.43,0,.135,.105);
+  ellipsoid(hip,pants,0,-.45,0,.12,.13,.12);
+  limb(hip,pants,0,-.47,0,0,-.83,.015,.095,.075);
+  ellipsoid(hip,shoeMat,0,-.87,.09,.12,.075,.2);
+  legs.push(hip);
+ }
+ // torso, shoulders and neck
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.285,.53,5,12),shirt);torso.position.y=1.48;torso.castShadow=true;g.add(torso);
+ ellipsoid(g,shirt,0,1.77,0,.39,.16,.22);
+ limb(g,skin,0,1.79,0,0,1.94,0,.09,.085);
+ // arms with shoulder pivots, elbows, forearms and hands
+ const arms=[];
+ for(const s of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(s*.39,1.72,0);g.add(arm);
+  limb(arm,shirt,0,0,0,s*.10,-.34,0,.125,.105);
+  ellipsoid(arm,shirt,s*.10,-.35,0,.105,.11,.105);
+  limb(arm,skin,s*.10,-.38,0,s*.13,-.72,.015,.085,.065);
+  ellipsoid(arm,skin,s*.13,-.79,.025,.075,.11,.065);
+  arms.push(arm);
+ }
+ // head, jaw, ears, nose, eyes, eyebrows, mouth
+ const head=new THREE.Group();head.position.set(0,2.12,.015);g.add(head);
+ ellipsoid(head,skin,0,.055,0,.235,.29,.215);
+ ellipsoid(head,skin,0,-.105,.105,.17,.13,.14);
+ for(const s of [-1,1]){
+  ellipsoid(head,skin,s*.235,.04,0,.055,.085,.055);
+  ellipsoid(head,whiteMat,s*.087,.095,.184,.045,.035,.018);
+  ellipsoid(head,eyeMat,s*.087,.095,.201,.018,.025,.012);
+  ellipsoid(head,darkHair,s*.087,.15,.18,.055,.018,.025);
+ }
+ ellipsoid(head,skin,0,.015,.218,.035,.06,.045);
+ ellipsoid(head,mat(0x70483b),0,-.105,.207,.065,.012,.012);
+ // hairstyle: scalp cap, back hair and side locks
+ ellipsoid(head,darkHair,0,.265,-.005,.24,.12,.22);
+ ellipsoid(head,darkHair,0,.12,-.16,.21,.22,.075);
+ ellipsoid(head,darkHair,-.205,.16,-.005,.065,.17,.13);
+ ellipsoid(head,darkHair,.205,.16,-.005,.065,.17,.13);
+ // subtle clothing detail: collar and buttons
+ ellipsoid(g,mat(0xe8dfc9),0,1.72,.222,.09,.055,.025);
+ for(let n=0;n<3;n++)ellipsoid(g,mat(0xe9dfc8),.015,1.55-n*.11,.278,.012,.012,.009);
+ g.position.set(x,0,z);g.userData={name,job,legs,arms,head,phase:i};scene.add(g);people.push(g);
+}
 residents.forEach(person);
 function animal(x,z,color){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(1.2,.75,.55),mat(color));b.position.y=.65;g.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(.28,8,8),mat(color));h.position.set(.62,.95,0);g.add(h);for(let i=0;i<4;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.07,.08,.45,6),mat(0x40352b));l.position.set((i<2?-.35:.35),.22,(i%2?-.18:.18));g.add(l)}g.position.set(x,0,z);scene.add(g)}
 animal(-20,1,0x8a5a37);animal(-23,3,0xe0d8c4);animal(23,13,0xb6a18a);
@@ -43,5 +94,5 @@ function welcome(){document.querySelector('#info').innerHTML='<h3>Selamat datang
 function wire(){document.querySelector('#studio').onclick=()=>{document.querySelector('#info').innerHTML='<h3>🎬 Studio AI</h3><p>Studio awal: tulis ide cerita untuk menyusun rancangan film. Generator AI dan render video akan diintegrasikan pada tahap berikutnya.</p><textarea id="idea" placeholder="Contoh: Petualangan anak-anak di kampung..." style="width:100%;height:75px;border-radius:9px;padding:8px"></textarea><div class="actions"><button id="make">Buat rancangan</button><button id="back">Kembali</button></div><div id="draft"></div>';document.querySelector('#back').onclick=welcome;document.querySelector('#make').onclick=()=>{let v=document.querySelector('#idea').value.trim();document.querySelector('#draft').textContent=v?'Konsep: '+v+'. Lokasi: kampung, sawah, balai desa. Tahap berikutnya: tentukan pemeran dan adegan.':'Isi ide cerita terlebih dahulu.'}};document.querySelector('#close').onclick=()=>document.querySelector('#info').style.display='none'}
 wire();document.querySelector('#home').onclick=()=>{camera.position.set(19,17,24);controls.target.set(0,0,0);document.querySelector('#info').style.display='block';welcome()};let dark=false;document.querySelector('#night').onclick=()=>{dark=!dark;scene.background.set(dark?0x101d32:0x9ac8df);scene.fog.color.set(dark?0x101d32:0x9ac8df);sun.intensity=dark?.35:2.4;document.querySelector('#night').textContent=dark?'☀️ Siang':'🌙 Malam'};document.querySelector('#people').onclick=()=>show('Penduduk Desa',residents.map(x=>x[0]+' — '+x[1]).join(' • '));
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let t=clock.getElapsedTime();people.forEach(p=>{p.position.x+=Math.sin(t*.45+p.userData.phase)*.0015;p.userData.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*2+p.userData.phase+i)*.08)});controls.update();renderer.render(scene,camera)}animate();
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let t=clock.getElapsedTime();people.forEach(p=>{p.position.x+=Math.sin(t*.45+p.userData.phase)*.0015;p.userData.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*1.7+p.userData.phase+i)*.025);p.userData.arms.forEach((a,i)=>a.rotation.x=Math.sin(t*1.7+p.userData.phase+i+1)*.035);p.userData.head.rotation.y=Math.sin(t*.35+p.userData.phase)*.025});controls.update();renderer.render(scene,camera)}animate();
 </script></body></html>
